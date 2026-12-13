@@ -8,7 +8,7 @@ from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 from tkinter.scrolledtext import ScrolledText
 
-# 精度と速さ: base（速い） < small（おすすめ） < medium（高精度で遅い）
+# 精度と速さ: base（速い） < small（中間） < medium（高精度で遅い・初期値）
 MODELS = ["base", "small", "medium"]
 
 
@@ -31,7 +31,7 @@ class App:
         self.open_btn = ttk.Button(bar, text="ファイルを選ぶ", command=self.choose)
         self.open_btn.pack(side="left")
         self.model = ttk.Combobox(bar, values=MODELS, state="readonly", width=8)
-        self.model.set("small")
+        self.model.set("medium")
         self.model.pack(side="left", padx=8)
         self.run_btn = ttk.Button(bar, text="文字起こし", command=self.start, state="disabled")
         self.run_btn.pack(side="left")
