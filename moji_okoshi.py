@@ -6,10 +6,48 @@ import threading
 import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
-from tkinter.scrolledtext import ScrolledText
 
 # 精度と速さ: base（速い） < small（中間） < medium（高精度で遅い・初期値）
 MODELS = ["base", "small", "medium"]
+
+
+# 画面の色（黒背景に白文字）
+BG = "#1e1e1e"  # 背景
+FG = "#ffffff"  # 文字
+PANEL = "#333333"  # ボタンなどの色
+HOVER = "#4a4a4a"  # マウスを乗せたときの色
+DIM = "#777777"  # 押せないボタンの文字
+
+
+# ボタンなどを暗い色にする
+def dark_theme(root):
+    style = ttk.Style(root)
+    style.theme_use("clam")  # Windows標準のテーマは色が変わらないため
+    root.config(bg=BG)
+    style.configure(
+        ".", background=BG, foreground=FG,
+        bordercolor=PANEL, lightcolor=PANEL, darkcolor=PANEL,
+    )
+    style.configure("TButton", background=PANEL)
+    style.map(
+        "TButton",
+        background=[("disabled", BG), ("active", HOVER)],
+        foreground=[("disabled", DIM)],
+    )
+    style.configure("TCombobox", fieldbackground=PANEL, background=PANEL, arrowcolor=FG)
+    style.map(
+        "TCombobox",
+        fieldbackground=[("readonly", PANEL)],
+        foreground=[("readonly", FG)],
+        selectbackground=[("readonly", PANEL)],
+        selectforeground=[("readonly", FG)],
+    )
+    style.configure("TScrollbar", background=PANEL, troughcolor=BG, arrowcolor=FG)
+    style.map("TScrollbar", background=[("active", HOVER), ("disabled", PANEL)])
+    style.configure("TProgressbar", background="#3794ff", troughcolor=PANEL)
+    # 精度の選択肢（開いたときの一覧）
+    root.option_add("*TCombobox*Listbox.background", PANEL)
+    root.option_add("*TCombobox*Listbox.foreground", FG)
 
 
 # 秒を 分:秒 の形にする
@@ -24,6 +62,7 @@ class App:
         self.path = None
         root.title("文字起こし")
         root.geometry("720x520")
+        dark_theme(root)
 
         # 上の操作バー
         bar = ttk.Frame(root, padding=8)
@@ -45,8 +84,19 @@ class App:
         self.progress.pack(fill="x", padx=8, pady=4)
 
         # 結果の表示欄
-        self.text = ScrolledText(root, wrap="word", font=("Yu Gothic UI", 11))
-        self.text.pack(fill="both", expand=True, padx=8, pady=(0, 8))
+        box = ttk.Frame(root)
+        box.pack(fill="both", expand=True, padx=8, pady=(0, 8))
+        scroll = ttk.Scrollbar(box)  # ttk版は色を変えられる
+        scroll.pack(side="right", fill="y")
+        self.text = tk.Text(
+            box, wrap="word", font=("Yu Gothic UI", 11),
+            bg=BG, fg=FG, insertbackground=FG,
+            borderwidth=0, highlightthickness=1,
+            highlightbackground=PANEL, highlightcolor=PANEL,
+            yscrollcommand=scroll.set,
+        )
+        self.text.pack(side="left", fill="both", expand=True)
+        scroll.config(command=self.text.yview)
 
         self.poll()
 
